@@ -1,0 +1,6 @@
+{
+  "name": "모눈함수 노트 — 미적분 II 탐구실",
+  "description": "고등학교 미적분 II 수업에서 학생들이 직접 도함수를 구하고, 그래프 개형을 스케치·해석하며, AI 소크라테스 코칭과 실시간 학급 공유 보드로 토론하는 수학 학습 웹 애플리케이션",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

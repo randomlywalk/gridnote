@@ -1,0 +1,228 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidProblem(data) {
+      return data.keys().hasAll([
+          'title', 'expression', 'displayFormula', 'topicTag',
+          'promptQuestion', 'domainNote', 'xMin', 'xMax', 'yMin', 'yMax',
+          'authorUid', 'authorName', 'isPreset', 'visibility', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'expression', 'displayFormula', 'topicTag',
+          'promptQuestion', 'domainNote', 'xMin', 'xMax', 'yMin', 'yMax',
+          'authorUid', 'authorName', 'isPreset', 'visibility', 'createdAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.expression is string && data.expression.size() >= 1 && data.expression.size() <= 160
+        && data.displayFormula is string && data.displayFormula.size() >= 1 && data.displayFormula.size() <= 200
+        && data.topicTag is string && data.topicTag.size() >= 1 && data.topicTag.size() <= 80
+        && data.promptQuestion is string && data.promptQuestion.size() >= 4 && data.promptQuestion.size() <= 600
+        && data.domainNote is string && data.domainNote.size() >= 1 && data.domainNote.size() <= 160
+        && data.xMin is number && data.xMax is number && data.xMin < data.xMax
+        && data.yMin is number && data.yMax is number && data.yMin < data.yMax
+        && isValidId(data.authorUid) && data.authorUid == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.isPreset is bool
+        && data.visibility == 'classroom'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSubmission(data, problemId) {
+      return data.keys().hasAll([
+          'problemId', 'authorUid', 'authorName',
+          'studentDerivativeExpr', 'differentiationMethod', 'derivativeVerified',
+          'reasoningSteps', 'strokes', 'markers', 'shadedIntervals',
+          'endorsementCount', 'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'problemId', 'authorUid', 'authorName',
+          'studentDerivativeExpr', 'studentSecondDerivativeExpr',
+          'differentiationMethod', 'derivativeVerified',
+          'intervalsSummary', 'extremaAndInflection', 'asymptotesAndDomain',
+          'reasoningSteps', 'strokes', 'markers', 'shadedIntervals',
+          'aiStrengths', 'aiNextPrompt',
+          'endorsementCount', 'visibility', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.problemId) && data.problemId == problemId
+        && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.studentDerivativeExpr is string && data.studentDerivativeExpr.size() >= 1 && data.studentDerivativeExpr.size() <= 200
+        && (!('studentSecondDerivativeExpr' in data) || (data.studentSecondDerivativeExpr is string && data.studentSecondDerivativeExpr.size() <= 200))
+        && data.differentiationMethod is string && data.differentiationMethod.size() >= 1 && data.differentiationMethod.size() <= 400
+        && data.derivativeVerified is bool
+        && (!('intervalsSummary' in data) || (data.intervalsSummary is string && data.intervalsSummary.size() <= 600))
+        && (!('extremaAndInflection' in data) || (data.extremaAndInflection is string && data.extremaAndInflection.size() <= 600))
+        && (!('asymptotesAndDomain' in data) || (data.asymptotesAndDomain is string && data.asymptotesAndDomain.size() <= 400))
+        && data.reasoningSteps is string && data.reasoningSteps.size() >= 2 && data.reasoningSteps.size() <= 2500
+        && data.strokes is list && data.strokes.size() <= 30
+        && (data.strokes.size() == 0 || data.strokes[0] is map)
+        && data.markers is list && data.markers.size() <= 20
+        && (data.markers.size() == 0 || data.markers[0] is map)
+        && data.shadedIntervals is list && data.shadedIntervals.size() <= 15
+        && (data.shadedIntervals.size() == 0 || data.shadedIntervals[0] is map)
+        && (!('aiStrengths' in data) || (data.aiStrengths is string && data.aiStrengths.size() <= 1200))
+        && (!('aiNextPrompt' in data) || (data.aiNextPrompt is string && data.aiNextPrompt.size() <= 1200))
+        && data.endorsementCount is int && data.endorsementCount >= 0
+        && data.visibility == 'classroom'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEndorsement(data, problemId, submissionId, userId) {
+      return data.keys().hasAll(['problemId', 'submissionId', 'userId', 'createdAt'])
+        && data.keys().hasOnly(['problemId', 'submissionId', 'userId', 'createdAt'])
+        && isValidId(data.problemId) && data.problemId == problemId
+        && isValidId(data.submissionId) && data.submissionId == submissionId
+        && isValidId(data.userId) && data.userId == userId
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPeerComment(data, problemId, submissionId) {
+      return data.keys().hasAll(['problemId', 'submissionId', 'authorUid', 'authorName', 'kind', 'body', 'createdAt'])
+        && data.keys().hasOnly(['problemId', 'submissionId', 'authorUid', 'authorName', 'kind', 'body', 'createdAt'])
+        && isValidId(data.problemId) && data.problemId == problemId
+        && isValidId(data.submissionId) && data.submissionId == submissionId
+        && isValidId(data.authorUid) && data.authorUid == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.kind in ['agree', 'question']
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    match /problems/{problemId} {
+      allow get: if isSignedIn() && isValidId(problemId) && existing().visibility == 'classroom';
+      allow list: if isSignedIn() && existing().visibility == 'classroom';
+      allow create: if isSignedIn()
+        && isValidId(problemId)
+        && isValidProblem(incoming())
+        && incoming().createdAt == request.time;
+      allow delete: if isSignedIn()
+        && isValidId(problemId)
+        && existing().authorUid == request.auth.uid
+        && existing().isPreset == false;
+
+      match /submissions/{submissionId} {
+        allow get: if isSignedIn()
+          && isValidId(problemId)
+          && isValidId(submissionId)
+          && existing().problemId == problemId
+          && existing().visibility == 'classroom';
+        allow list: if isSignedIn()
+          && existing().problemId == problemId
+          && existing().visibility == 'classroom';
+        allow create: if isSignedIn()
+          && isValidId(problemId)
+          && isValidId(submissionId)
+          && isValidSubmission(incoming(), problemId)
+          && incoming().authorUid == request.auth.uid
+          && incoming().endorsementCount == 0
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/problems/$(problemId));
+        allow update: if isSignedIn()
+          && isValidId(problemId)
+          && isValidId(submissionId)
+          && isValidSubmission(incoming(), problemId)
+          && incoming().authorUid == existing().authorUid
+          && incoming().problemId == existing().problemId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              existing().authorUid == request.auth.uid
+              && incoming().endorsementCount == existing().endorsementCount
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'studentDerivativeExpr', 'studentSecondDerivativeExpr',
+                'differentiationMethod', 'derivativeVerified',
+                'intervalsSummary', 'extremaAndInflection', 'asymptotesAndDomain',
+                'reasoningSteps', 'strokes', 'markers', 'shadedIntervals',
+                'aiStrengths', 'aiNextPrompt', 'updatedAt'
+              ])
+            )
+            || (
+              incoming().diff(existing()).affectedKeys().hasOnly(['endorsementCount', 'updatedAt'])
+              && incoming().endorsementCount == existing().endorsementCount + 1
+              && !exists(/databases/$(database)/documents/problems/$(problemId)/submissions/$(submissionId)/endorsements/$(request.auth.uid))
+              && existsAfter(/databases/$(database)/documents/problems/$(problemId)/submissions/$(submissionId)/endorsements/$(request.auth.uid))
+            )
+            || (
+              incoming().diff(existing()).affectedKeys().hasOnly(['endorsementCount', 'updatedAt'])
+              && incoming().endorsementCount == existing().endorsementCount - 1
+              && exists(/databases/$(database)/documents/problems/$(problemId)/submissions/$(submissionId)/endorsements/$(request.auth.uid))
+              && !existsAfter(/databases/$(database)/documents/problems/$(problemId)/submissions/$(submissionId)/endorsements/$(request.auth.uid))
+            )
+          );
+        allow delete: if isSignedIn()
+          && isValidId(problemId)
+          && isValidId(submissionId)
+          && existing().authorUid == request.auth.uid;
+
+        match /endorsements/{userId} {
+          allow get: if isSignedIn()
+            && isValidId(problemId)
+            && isValidId(submissionId)
+            && isValidId(userId)
+            && userId == request.auth.uid;
+          allow create: if isSignedIn()
+            && isValidId(problemId)
+            && isValidId(submissionId)
+            && isValidId(userId)
+            && userId == request.auth.uid
+            && isValidEndorsement(incoming(), problemId, submissionId, userId)
+            && incoming().createdAt == request.time
+            && exists(/databases/$(database)/documents/problems/$(problemId)/submissions/$(submissionId));
+          allow delete: if isSignedIn()
+            && isValidId(problemId)
+            && isValidId(submissionId)
+            && isValidId(userId)
+            && userId == request.auth.uid;
+        }
+
+        match /comments/{commentId} {
+          allow get: if isSignedIn()
+            && isValidId(problemId)
+            && isValidId(submissionId)
+            && isValidId(commentId)
+            && existing().problemId == problemId
+            && existing().submissionId == submissionId;
+          allow list: if isSignedIn()
+            && existing().problemId == problemId
+            && existing().submissionId == submissionId;
+          allow create: if isSignedIn()
+            && isValidId(problemId)
+            && isValidId(submissionId)
+            && isValidId(commentId)
+            && isValidPeerComment(incoming(), problemId, submissionId)
+            && incoming().createdAt == request.time
+            && exists(/databases/$(database)/documents/problems/$(problemId)/submissions/$(submissionId));
+          allow delete: if isSignedIn()
+            && isValidId(problemId)
+            && isValidId(submissionId)
+            && isValidId(commentId)
+            && existing().authorUid == request.auth.uid;
+        }
+      }
+    }
+  }
+}

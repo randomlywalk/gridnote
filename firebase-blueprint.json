@@ -1,0 +1,314 @@
+{
+  "entities": {
+    "Problem": {
+      "title": "Problem",
+      "description": "A Calculus II function exploration problem for classroom study.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Title of the Calculus II function problem."
+        },
+        "expression": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Math expression string for f(x), e.g., x * exp(-x)."
+        },
+        "displayFormula": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Formatted display formula string."
+        },
+        "topicTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Calculus II concept label."
+        },
+        "promptQuestion": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 600,
+          "description": "Guiding inquiry question for students."
+        },
+        "domainNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Domain constraint note."
+        },
+        "xMin": {
+          "type": "number",
+          "description": "Viewport minimum x coordinate."
+        },
+        "xMax": {
+          "type": "number",
+          "description": "Viewport maximum x coordinate."
+        },
+        "yMin": {
+          "type": "number",
+          "description": "Viewport minimum y coordinate."
+        },
+        "yMax": {
+          "type": "number",
+          "description": "Viewport maximum y coordinate."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "isPreset": {
+          "type": "boolean"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["classroom"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "expression",
+        "displayFormula",
+        "topicTag",
+        "promptQuestion",
+        "domainNote",
+        "xMin",
+        "xMax",
+        "yMin",
+        "yMax",
+        "authorUid",
+        "authorName",
+        "isPreset",
+        "visibility",
+        "createdAt"
+      ]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "A student's derivative derivation, canvas sketch, and stepwise reasoning for a problem.",
+      "type": "object",
+      "properties": {
+        "problemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "studentDerivativeExpr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "studentSecondDerivativeExpr": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "differentiationMethod": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "derivativeVerified": {
+          "type": "boolean"
+        },
+        "intervalsSummary": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "extremaAndInflection": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "asymptotesAndDomain": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "reasoningSteps": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2500
+        },
+        "strokes": {
+          "type": "array",
+          "description": "Vector sketch strokes in math coordinate space (max 30)."
+        },
+        "markers": {
+          "type": "array",
+          "description": "Placed critical/inflection/asymptote markers (max 20)."
+        },
+        "shadedIntervals": {
+          "type": "array",
+          "description": "Marked increasing/decreasing/concavity intervals (max 15)."
+        },
+        "aiStrengths": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "aiNextPrompt": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "endorsementCount": {
+          "type": "integer"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["classroom"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "problemId",
+        "authorUid",
+        "authorName",
+        "studentDerivativeExpr",
+        "differentiationMethod",
+        "derivativeVerified",
+        "reasoningSteps",
+        "strokes",
+        "markers",
+        "shadedIntervals",
+        "endorsementCount",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Endorsement": {
+      "title": "Endorsement",
+      "description": "Peer agreement record ensuring one endorsement per user per submission.",
+      "type": "object",
+      "properties": {
+        "problemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "submissionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["problemId", "submissionId", "userId", "createdAt"]
+    },
+    "PeerComment": {
+      "title": "PeerComment",
+      "description": "Peer agreement or follow-up question comment on a classmate submission.",
+      "type": "object",
+      "properties": {
+        "problemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "submissionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["agree", "question"],
+          "maxLength": 20
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "problemId",
+        "submissionId",
+        "authorUid",
+        "authorName",
+        "kind",
+        "body",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/problems/{problemId}": {
+      "schema": { "$ref": "#/entities/Problem" },
+      "description": "Shared Calculus II function tasks."
+    },
+    "/problems/{problemId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Student submissions with derived f'(x), canvas sketch, and explanations."
+    },
+    "/problems/{problemId}/submissions/{submissionId}/endorsements/{userId}": {
+      "schema": { "$ref": "#/entities/Endorsement" },
+      "description": "One endorsement document per user per submission."
+    },
+    "/problems/{problemId}/submissions/{submissionId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PeerComment" },
+      "description": "Peer comments (agree or question) on a submission."
+    }
+  }
+}
