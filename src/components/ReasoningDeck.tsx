@@ -9,6 +9,7 @@ import {
   Share2,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
+import { postJson } from '../lib/apiClient';
 import {
   checkDerivativeEquivalence,
   type DerivativeCheckResult,
@@ -129,26 +130,18 @@ export const ReasoningDeck: React.FC<ReasoningDeckProps> = ({
     setDerivLoading(true);
     setDerivAiError(null);
     try {
-      const res = await fetch('/api/ai/derivative-hint', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          functionFormula: problem.expression,
-          functionDisplay: problem.displayFormula,
-          topicTag: problem.topicTag,
-          domainNote: problem.domainNote,
-          studentDerivative: expr,
-          differentiationMethod,
-          isMatched: check.isEquivalent,
-          checkDetails: check.summaryText,
-          order,
-        }),
+      const data = await postJson<DerivativeHintResponse>('/api/ai/derivative-hint', {
+        functionFormula: problem.expression,
+        functionDisplay: problem.displayFormula,
+        topicTag: problem.topicTag,
+        domainNote: problem.domainNote,
+        studentDerivative: expr,
+        differentiationMethod,
+        isMatched: check.isEquivalent,
+        checkDetails: check.summaryText,
+        order,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'AI 도함수 점검 요청에 실패했습니다.');
-      }
-      setDerivHint(data as DerivativeHintResponse);
+      setDerivHint(data);
     } catch (err) {
       setDerivAiError(err instanceof Error ? err.message : 'AI 힌트를 불러오지 못했습니다.');
     } finally {
@@ -160,30 +153,22 @@ export const ReasoningDeck: React.FC<ReasoningDeckProps> = ({
     setReasoningLoading(true);
     setReasoningError(null);
     try {
-      const res = await fetch('/api/ai/analyze-reasoning', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          problemTitle: problem.title,
-          functionFormula: problem.expression,
-          domainNote: problem.domainNote,
-          studentDerivative: studentDerivativeExpr,
-          studentSecondDerivative: studentSecondDerivativeExpr,
-          differentiationMethod,
-          derivativeVerified,
-          intervalsSummary,
-          extremaAndInflection,
-          asymptotesAndDomain,
-          reasoningSteps,
-          markers,
-          shadedIntervals,
-        }),
+      const data = await postJson<ReasoningAnalysisResponse>('/api/ai/analyze-reasoning', {
+        problemTitle: problem.title,
+        functionFormula: problem.expression,
+        domainNote: problem.domainNote,
+        studentDerivative: studentDerivativeExpr,
+        studentSecondDerivative: studentSecondDerivativeExpr,
+        differentiationMethod,
+        derivativeVerified,
+        intervalsSummary,
+        extremaAndInflection,
+        asymptotesAndDomain,
+        reasoningSteps,
+        markers,
+        shadedIntervals,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'AI 논리 점검에 실패했습니다.');
-      }
-      onChangeAiAnalysis(data as ReasoningAnalysisResponse);
+      onChangeAiAnalysis(data);
       setActiveStep('coach');
     } catch (err) {
       setReasoningError(err instanceof Error ? err.message : 'AI 논리 점검 중 오류가 발생했습니다.');
@@ -203,19 +188,11 @@ export const ReasoningDeck: React.FC<ReasoningDeckProps> = ({
     setChatLoading(true);
 
     try {
-      const res = await fetch('/api/ai/socratic-reply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          problemContext: `${problem.title} (${problem.expression}), 학생 도함수: ${studentDerivativeExpr}, 학생 서술: ${reasoningSteps}`,
-          history: chatHistory,
-          studentMessage: msg,
-        }),
+      const data = await postJson<{ reply: string }>('/api/ai/socratic-reply', {
+        problemContext: `${problem.title} (${problem.expression}), 학생 도함수: ${studentDerivativeExpr}, 학생 서술: ${reasoningSteps}`,
+        history: chatHistory,
+        studentMessage: msg,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || '응답 생성에 실패했습니다.');
-      }
       setChatHistory([...nextHistory, { role: 'model', text: data.reply }]);
     } catch (err) {
       setChatHistory([

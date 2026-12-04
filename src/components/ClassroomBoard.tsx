@@ -9,6 +9,7 @@ import {
   ThumbsUp,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
+import { postJson } from '../lib/apiClient';
 import {
   addPeerCommentToFirestore,
   checkUserEndorsed,
@@ -383,30 +384,22 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
     setComparing(true);
     setCompareError(null);
     try {
-      const res = await fetch('/api/ai/compare-peers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          problemTitle: problem.title,
-          functionDisplay: problem.displayFormula,
-          promptQuestion: problem.promptQuestion,
-          submissions: targets.map((s) => ({
-            authorName: s.authorName,
-            studentDerivativeExpr: s.studentDerivativeExpr,
-            differentiationMethod: s.differentiationMethod,
-            derivativeVerified: s.derivativeVerified,
-            intervalsSummary: s.intervalsSummary,
-            extremaAndInflection: s.extremaAndInflection,
-            asymptotesAndDomain: s.asymptotesAndDomain,
-            reasoningSteps: s.reasoningSteps,
-          })),
-        }),
+      const data = await postJson<PeerComparisonResponse>('/api/ai/compare-peers', {
+        problemTitle: problem.title,
+        functionDisplay: problem.displayFormula,
+        promptQuestion: problem.promptQuestion,
+        submissions: targets.map((s) => ({
+          authorName: s.authorName,
+          studentDerivativeExpr: s.studentDerivativeExpr,
+          differentiationMethod: s.differentiationMethod,
+          derivativeVerified: s.derivativeVerified,
+          intervalsSummary: s.intervalsSummary,
+          extremaAndInflection: s.extremaAndInflection,
+          asymptotesAndDomain: s.asymptotesAndDomain,
+          reasoningSteps: s.reasoningSteps,
+        })),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || '학급 풀이 비교 요약에 실패했습니다.');
-      }
-      setComparison(data as PeerComparisonResponse);
+      setComparison(data);
     } catch (err) {
       setCompareError(err instanceof Error ? err.message : '비교 중 오류가 발생했습니다.');
     } finally {
